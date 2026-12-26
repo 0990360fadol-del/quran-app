@@ -1,0 +1,10 @@
+{
+  "name": "رفيق المسلم - القرآن والأذكار",
+  "short_name": "رفيق المسلم",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#087f5b",
+  "theme_color": "#087f5b",
+  "lang": "ar",
+  "dir": "rtl"
+}
