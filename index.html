@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="أبو أشرقت">
-    <meta name="description" content="رفيق المسلم - القرآن الكريم والأذكار والسبحة ومواقيت الصلاة والأذان والقبلة والتوحيد وفقه الصلاة — تطوير أبو أشرقت">
+    <meta name="description" content="رفيق المسلم - القرآن الكريم والأذكار والسبحة ومواقيت الصلاة والأذان والقبلة والتوحيد وفقه الصلاة والتفاسير والختمة والتحميل المسبق والحفظ والبطاقات والتذكيرات — تطوير أبو أشرقت">
     <meta name="view-transition" content="same-origin">
     <title>رفيق المسلم - القرآن والأذكار</title>
     <link rel="manifest" href="manifest.json">
@@ -49,7 +49,6 @@
             position: sticky; top: 58px; z-index: 45;
         }
 
-        /* شاشة البداية الاحترافية */
         #splash-screen {
             position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
             background: radial-gradient(circle at top, #0ca678, var(--primary) 58%, var(--primary-dark));
@@ -201,7 +200,6 @@
         }
         .prayer-row { display: flex; justify-content: space-between; padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: 1.05rem; }
 
-        /* بوصلة القبلة المطوّرة */
         .qibla-showcase {
             display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
             margin-top: 14px; padding: 14px; border-radius: 16px;
@@ -267,7 +265,6 @@
             border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem;
         }
 
-        /* أزرار التنقل المزخرفة */
         .bottom-nav {
             position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 796px; margin: 0 auto;
             background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
@@ -292,9 +289,24 @@
             transform: translateY(-2px);
         }
 
+        body.kw-index-isolated #qop-card,
+        body.kw-index-isolated #ht-card,
+        body.kw-index-isolated #rsc-trigger-card,
+        body.kw-index-isolated #rb-card,
+        body.kw-serenity #qop-card,
+        body.kw-serenity #ht-card,
+        body.kw-serenity #rsc-trigger-card,
+        body.kw-serenity #rb-card {
+            display: none !important;
+        }
+
         .hidden { display: none !important; }
         .muted { color: var(--muted); font-size: 0.88rem; }
     </style>
+    <link rel="stylesheet" href="./quran-search-recite.css?v=15">
+    <link rel="stylesheet" href="./khatmah-wird.css?v=15">
+    <link rel="stylesheet" href="./tafsir-library.css?v=15">
+    <link rel="stylesheet" href="./adhan-alert-kaaba.css?v=15">
 </head>
 <body>
     <div id="splash-screen" aria-hidden="true">
@@ -319,7 +331,7 @@
             <img src="icon-192.png" alt="شعار رفيق المسلم" onerror="this.style.display='none'">
             <div>
                 <h1 id="page-title">رفيق المسلم</h1>
-                <span class="header-owner">أبو أشرقت • v13</span>
+                <span class="header-owner">أبو أشرقت • v15</span>
             </div>
         </div>
         <div style="display:flex; gap:6px;">
@@ -332,7 +344,6 @@
     <div class="offline-bar" id="offline-bar">أنت تتصفح من الذاكرة المحلية — التلاوة والأذان المباشر يحتاجان اتصالاً</div>
 
     <main class="container">
-        <!-- المصحف -->
         <section id="tab-quran" class="tab-panel page-enter">
             <div class="resume-banner" id="resume-banner">
                 <div>
@@ -364,7 +375,6 @@
             </div>
         </section>
 
-        <!-- الأذكار -->
         <section id="tab-adhkar" class="tab-panel hidden">
             <select id="adhkar-category" onchange="renderAdhkar()">
                 <option value="morning">أذكار الصباح</option>
@@ -375,7 +385,6 @@
             <div id="adhkar-list"></div>
         </section>
 
-        <!-- السبحة -->
         <section id="tab-tasbih" class="tab-panel hidden">
             <div class="card tasbih-box">
                 <select id="tasbih-phrase">
@@ -397,7 +406,6 @@
             </div>
         </section>
 
-        <!-- المواقيت والأذان والقبلة -->
         <section id="tab-prayer" class="tab-panel hidden">
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -462,7 +470,6 @@
             </div>
         </section>
 
-        <!-- التوحيد وفقه الصلاة -->
         <section id="tab-lessons" class="tab-panel hidden">
             <select id="lesson-track" onchange="renderLessons()">
                 <option value="tawheed">دروس التوحيد والعقيدة</option>
@@ -483,7 +490,7 @@
         </section>
 
         <footer class="app-footer">
-            © <span id="copy-year">2026</span> رفيق المسلم (v13) — إعداد وتطوير: <strong>أبو أشرقت</strong>
+            © <span id="copy-year">2026</span> رفيق المسلم (v15) — إعداد وتطوير: <strong>أبو أشرقت</strong>
         </footer>
     </main>
 
@@ -571,6 +578,15 @@
 
         const KAABA_LAT = 21.422487;
         const KAABA_LON = 39.826206;
+        const PRAYER_CACHE_KEY = 'rafiq_prayer_timings_v1';
+        const FALLBACK_TIMINGS = {
+            Fajr: '05:05',
+            Sunrise: '06:22',
+            Dhuhr: '12:08',
+            Asr: '15:24',
+            Maghrib: '17:48',
+            Isha: '19:04'
+        };
 
         let surahs = [], currentSurah = null, currentAyahs = [];
         let tasbihCount = Number(localStorage.getItem('tasbihCount') || 0);
@@ -661,16 +677,16 @@
             document.getElementById('back-to-surahs').classList.add('hidden');
             if (tab === 'adhkar') renderAdhkar();
             if (tab === 'lessons') renderLessons();
-            if (tab === 'prayer' && !document.getElementById('prayer-times').innerHTML) {
+            if (tab === 'prayer') {
                 fetchPrayerTimes(currentCoords.lat, currentCoords.lon, 'الخرطوم / شرق النيل (افتراضي)');
             }
         }
         async function loadSurahs() {
             const cached = localStorage.getItem('cached_surahs');
-            if (cached) { surahs = JSON.parse(cached); renderSurahs(surahs); showLastBookmark(); }
+            if (cached) { surahs = JSON.parse(cached); window.surahs = surahs; renderSurahs(surahs); showLastBookmark(); }
             try {
                 const data = await (await fetch('https://api.alquran.cloud/v1/surah')).json();
-                surahs = data.data; localStorage.setItem('cached_surahs', JSON.stringify(surahs));
+                surahs = data.data; window.surahs = surahs; localStorage.setItem('cached_surahs', JSON.stringify(surahs));
                 renderSurahs(surahs); showLastBookmark();
             } catch (_) {}
         }
@@ -726,6 +742,10 @@
             if (!ayah || !currentSurah) return;
             const payload = `﴿${ayah.text}﴾ — ${currentSurah.name} (${num}) | رفيق المسلم - أبو أشرقت`;
             pulse(20);
+            if (window.RafiqShareCard && typeof window.RafiqShareCard.open === 'function') {
+                window.RafiqShareCard.open(`﴿${ayah.text}﴾`, `${currentSurah.name} • آية ${num}`);
+                return;
+            }
             if (navigator.share) { try { await navigator.share({ text: payload }); return; } catch (_) {} }
             if (navigator.clipboard) { try { await navigator.clipboard.writeText(payload); } catch (_) {} }
             showToast('تم نسخ الآية');
@@ -857,16 +877,70 @@
             if (navigator.clipboard) { try { await navigator.clipboard.writeText(url); } catch (_) {} }
             showToast('تم نسخ رابط التطبيق');
         }
+        function renderPrayerTimings(timings, sourceLabel = '') {
+            if (!timings) return;
+            latestTimings = timings;
+            window.latestTimings = timings;
+            const prayers = [
+                ['الفجر', timings.Fajr],
+                ['الشروق', timings.Sunrise],
+                ['الظهر', timings.Dhuhr],
+                ['العصر', timings.Asr],
+                ['المغرب', timings.Maghrib],
+                ['العشاء', timings.Isha]
+            ];
+            const box = document.getElementById('prayer-times');
+            if (box) {
+                box.innerHTML = prayers
+                    .map(([n, t]) => `<div class="prayer-row"><span>${n}</span><strong>${String(t).slice(0, 5)}</strong></div>`)
+                    .join('');
+            }
+            if (sourceLabel) {
+                const loc = document.getElementById('prayer-location');
+                if (loc) loc.innerText = sourceLabel;
+            }
+            startCountdown();
+        }
         async function fetchPrayerTimes(lat, lon, label) {
-            currentCoords = { lat, lon }; computeQiblaBearing(lat, lon);
-            document.getElementById('prayer-location').innerText = label;
+            currentCoords = { lat, lon };
+            computeQiblaBearing(lat, lon);
+            const locEl = document.getElementById('prayer-location');
+            if (locEl) locEl.innerText = label;
+
+            const cachedRaw = localStorage.getItem(PRAYER_CACHE_KEY);
+            if (cachedRaw) {
+                try {
+                    const cached = JSON.parse(cachedRaw);
+                    if (cached?.timings) renderPrayerTimings(cached.timings, `${cached.label || label} (محفوظ)`);
+                } catch (_) {}
+            } else if (!latestTimings) {
+                renderPrayerTimings(FALLBACK_TIMINGS, `${label} (تقريبي)`);
+            }
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
             try {
-                const data = await (await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=4`)).json();
-                latestTimings = data.data.timings;
-                const prayers = [['الفجر', latestTimings.Fajr], ['الشروق', latestTimings.Sunrise], ['الظهر', latestTimings.Dhuhr], ['العصر', latestTimings.Asr], ['المغرب', latestTimings.Maghrib], ['العشاء', latestTimings.Isha]];
-                document.getElementById('prayer-times').innerHTML = prayers.map(([n, t]) => `<div class="prayer-row"><span>${n}</span><strong>${t}</strong></div>`).join('');
-                startCountdown();
-            } catch (_) { document.getElementById('prayer-countdown').innerText = 'تعذر تحديث المواقيت حالياً'; }
+                const res = await fetch(
+                    `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=4`,
+                    { signal: controller.signal }
+                );
+                const data = await res.json();
+                const timings = data?.data?.timings;
+                if (!timings) throw new Error('missing_timings');
+
+                localStorage.setItem(PRAYER_CACHE_KEY, JSON.stringify({ label, timings, savedAt: Date.now() }));
+                renderPrayerTimings(timings, label);
+            } catch (_) {
+                if (!latestTimings) {
+                    renderPrayerTimings(FALLBACK_TIMINGS, `${label} (وضع احتياطي)`);
+                }
+                const cd = document.getElementById('prayer-countdown');
+                if (cd && cd.innerText.includes('جاري حساب')) {
+                    cd.innerText = 'تعذر تحديث المواقيت المباشرة — يُعرض التوقيت الاحتياطي';
+                }
+            } finally {
+                clearTimeout(timer);
+            }
         }
         function startCountdown() {
             clearInterval(countdownTimer);
@@ -876,16 +950,28 @@
                 const now = new Date(), hmNow = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
                 let nextName = 'الفجر', nextDate = null;
                 for (const [ar, key] of order) {
-                    const clean = latestTimings[key].slice(0, 5);
+                    const clean = String(latestTimings[key] || '').slice(0, 5);
+                    if (!clean.includes(':')) continue;
                     if (adhanAlertEnabled && clean === hmNow && lastAlertedPrayer !== `${ar}-${hmNow}`) {
-                        lastAlertedPrayer = `${ar}-${hmNow}`; showToast(`حان الآن موعد أذان ${ar}`); pulse(80); playAdhanSafely();
+                        lastAlertedPrayer = `${ar}-${hmNow}`;
+                        if (window.RafiqAdhanAlert && typeof window.RafiqAdhanAlert.trigger === 'function') {
+                            window.RafiqAdhanAlert.trigger(ar, clean);
+                        } else {
+                            showToast(`حان الآن موعد أذان ${ar}`); pulse(80); playAdhanSafely();
+                        }
                     }
                     const [h, m] = clean.split(':').map(Number); const d = new Date(now); d.setHours(h, m, 0, 0);
                     if (d > now) { nextName = ar; nextDate = d; break; }
                 }
-                if (!nextDate) { const [h, m] = latestTimings.Fajr.slice(0,5).split(':').map(Number); nextDate = new Date(now); nextDate.setDate(now.getDate()+1); nextDate.setHours(h, m, 0, 0); }
+                if (!nextDate) {
+                    const [h, m] = String(latestTimings.Fajr || '05:05').slice(0, 5).split(':').map(Number);
+                    nextDate = new Date(now); nextDate.setDate(now.getDate() + 1); nextDate.setHours(h, m, 0, 0);
+                }
                 const diff = Math.max(0, Math.floor((nextDate - now) / 1000));
-                document.getElementById('prayer-countdown').innerText = `الصلاة القادمة: ${nextName} بعد ${String(Math.floor(diff/3600)).padStart(2,'0')}:${String(Math.floor((diff%3600)/60)).padStart(2,'0')}:${String(diff%60).padStart(2,'0')}`;
+                const cd = document.getElementById('prayer-countdown');
+                if (cd) {
+                    cd.innerText = `الصلاة القادمة: ${nextName} بعد ${String(Math.floor(diff/3600)).padStart(2,'0')}:${String(Math.floor((diff%3600)/60)).padStart(2,'0')}:${String(diff%60).padStart(2,'0')}`;
+                }
             };
             tick(); countdownTimer = setInterval(tick, 1000);
         }
@@ -928,11 +1014,20 @@
         updateTasbihUI();
         document.getElementById('copy-year').innerText = String(new Date().getFullYear());
         loadSurahs();
+        fetchPrayerTimes(currentCoords.lat, currentCoords.lon, 'الخرطوم / شرق النيل (افتراضي)');
 
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=13').catch(() => {}));
+            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=15').catch(() => {}));
         }
     </script>
+    <script src="./quran-search-recite.js?v=15" defer></script>
+    <script src="./offline-pack.js?v=15" defer></script>
+    <script src="./khatmah-wird.js?v=15" defer></script>
+    <script src="./tafsir-library.js?v=15" defer></script>
+    <script src="./quran-offline-pack.js?v=15" defer></script>
+    <script src="./adhan-alert-kaaba.js?v=15" defer></script>
+    <script src="./hifz-tracker.js?v=15" defer></script>
+    <script src="./share-card.js?v=15" defer></script>
+    <script src="./reminder-bridge.js?v=15" defer></script>
 </body>
 </html>
- 
