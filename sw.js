@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rafiq-muslim-v11-clean';
+const CACHE_NAME = 'rafiq-muslim-v12';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
